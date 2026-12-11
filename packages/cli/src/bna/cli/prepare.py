@@ -48,17 +48,6 @@ def prepare_cmd(
     if not block_population:
         raise ValueError("`block_population` must be set")
 
-    # Handles us/usa as the same country.
-    country = utils.normalize_country_name(country)
-
-    # Ensure US/USA cities have the right parameters.
-    if utils.is_usa(country):
-        if not (region and fips_code != common.DEFAULT_CITY_FIPS_CODE):
-            raise ValueError("`state` and `fips_code` are required for US cities")
-    else:
-        # Ensure FIPS code has the default value for non-US cities.
-        fips_code = common.DEFAULT_CITY_FIPS_CODE
-
     logger.debug(f"{data_dir=}")
     asyncio.run(
         prepare_(

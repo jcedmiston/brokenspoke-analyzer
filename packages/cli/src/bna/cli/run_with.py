@@ -16,6 +16,7 @@ from bna.cli import (
     prepare,
 )
 from bna.lib import (
+    constant,
     utils,
 )
 from bna.lib.core import (
@@ -48,7 +49,7 @@ def compose(
     mirror: common.Mirror = None,
     retries: common.Retries = common.DEFAULT_RETRIES,
     s3_bucket: str | None = None,
-    with_export: exporter.Exporter = exporter.Exporter.local,
+    with_export: common.Exporter = exporter.Exporter.local,
     with_parts: common.ComputeParts = common.DEFAULT_COMPUTE_PARTS,
     worldpop_year: common.WorldPopYear = common.DEFAULT_WORLDPOP_YEAR,
     *,
@@ -104,7 +105,7 @@ def compose(
     return export_dir_
 
 
-async def run_(  # noqa: C901, PLR0912, PLR0915
+async def run_(
     *,
     city: str,
     country: str,
@@ -120,42 +121,19 @@ async def run_(  # noqa: C901, PLR0912, PLR0915
     lodes_year: int | None = None,
     max_trip_distance: int = common.DEFAULT_MAX_TRIP_DISTANCE,
     mirror: common.Mirror = None,
-    no_cache: common.NoCache = False,
+    no_cache: bool = False,
     region: str | None = None,
     retries: int = common.DEFAULT_RETRIES,
     s3_bucket: str | None = None,
     s3_dir: pathlib.Path | None = None,
     with_bundle: bool = False,
     with_export: exporter.Exporter = exporter.Exporter.local,
-    with_parts: common.ComputeParts = common.DEFAULT_COMPUTE_PARTS,
-    worldpop_year: common.WorldPopYear = common.DEFAULT_WORLDPOP_YEAR,
+    with_parts: list[constant.ComputePart] | None = common.DEFAULT_COMPUTE_PARTS,
+    worldpop_year: int = common.DEFAULT_WORLDPOP_YEAR,
 ) -> pathlib.Path | None:
     """Run an analysis."""
-    # Make mypy happy.
-    if not data_dir:
-        raise ValueError("`data_dir` must be set")
-    if not block_size:
-        raise ValueError("`block_size` must be set")
-    if not block_population:
-        raise ValueError("`block_population` must be set")
-    if not export_dir:
-        raise ValueError("`export_dir` must be set")
-
-    # Sanity checks.
-    if with_export == exporter.Exporter.s3 and not s3_bucket:
-        raise ValueError("the bucket name must be specified when exporting to S3")
-
-    # Ensure US/USA cities have the right parameters.
-    country = utils.normalize_country_name(country)
-    if utils.is_usa(country):
-        if not (region and fips_code != common.DEFAULT_CITY_FIPS_CODE):
-            raise ValueError("`state` and `fips_code` are required for US cities")
-    else:
-        # Ensure FIPS code has the default value for non-US cities.
-        fips_code = common.DEFAULT_CITY_FIPS_CODE
-        # Non-US cities have no city or state speed limit data to fall back on.
-        if city_speed_limit is None:
-            city_speed_limit = common.DEFAULT_CITY_SPEED_LIMIT
+    if not utils.is_usa(country) and city_speed_limit is None:
+        city_speed_limit = common.DEFAULT_CITY_SPEED_LIMIT
 
     # Prepare the database connection.
     engine = dbcore.create_psycopg_engine(database_url)
@@ -181,7 +159,7 @@ async def run_(  # noqa: C901, PLR0912, PLR0915
         fips_code=fips_code,
         lodes_year=lodes_year,
         mirror=mirror,
-        no_cache=bool(no_cache),
+        no_cache=no_cache,
         region=region,
         retries=retries,
         worldpop_year=worldpop_year,
@@ -217,7 +195,6 @@ async def run_(  # noqa: C901, PLR0912, PLR0915
     )
     logger.debug(f"{state_default_speed=}")
     logger.debug(f"{city_default_speed=}")
-    country = utils.normalize_country_name(country)
 
     # Only some US states have job data.
     _, _, import_jobs = analysis.derive_state_info(region)
