@@ -41,7 +41,7 @@ def run(
         typer.Option(help="S3 bucket name where to export"),
     ] = None,
     s3_dir: pathlib.Path | None = None,
-    with_export: exporter.Exporter = exporter.Exporter.local,
+    with_export: common.Exporter = exporter.Exporter.local,
     with_parts: common.ComputeParts = common.DEFAULT_COMPUTE_PARTS,
     worldpop_year: common.WorldPopYear = common.DEFAULT_WORLDPOP_YEAR,
     *,
