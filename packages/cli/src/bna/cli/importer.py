@@ -27,10 +27,6 @@ def all_(
     city_speed_limit: common.SpeedLimit = None,
 ) -> None:
     """Import all files into database."""
-    # Make MyPy happy.
-    if not fips_code:
-        raise ValueError("`fips_code` must be set")
-
     # Set the region as the country if it was not provided.
     if not region:
         region = country
@@ -56,15 +52,11 @@ def neighborhood(
     country: common.Country,
     city: common.City,
     region: common.Region = None,
-    buffer: common.Buffer = common.DEFAULT_BUFFER,
 ) -> None:
     """Import neighborhood data."""
-    # Make MyPy happy.
+    # Set the region as the country if it was not provided.
     if not region:
-        raise ValueError("`region` must be set")
-    if not buffer:
-        raise ValueError("`buffer` must be set")
-
+        region = country
     ingestor.neighborhood_wrapper(
         city=city,
         country=country,
@@ -103,11 +95,9 @@ def osm(
     city_speed_limit: common.SpeedLimit = None,
 ) -> None:
     """Import OSM data."""
-    # Make mypy happy.
+    # Set the region as the country if it was not provided.
     if not region:
-        raise ValueError("`region` must be set")
-    if not fips_code:
-        raise ValueError("`fips_code` must be set")
+        region = country
 
     ingestor.osm_wrapper(
         city=city,

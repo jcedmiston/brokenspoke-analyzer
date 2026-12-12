@@ -40,14 +40,6 @@ def prepare_cmd(
     no_cache: common.NoCache = False,
 ) -> None:
     """Prepare all the files required for an analysis."""
-    # Make MyPy happy.
-    if not data_dir:
-        raise ValueError("`data_dir` must be set")
-    if not block_size:
-        raise ValueError("`block_size` must be set")
-    if not block_population:
-        raise ValueError("`block_population` must be set")
-
     logger.debug(f"{data_dir=}")
     asyncio.run(
         prepare_(
@@ -60,9 +52,9 @@ def prepare_cmd(
             data_dir=data_dir,
             fips_code=fips_code,
             lodes_year=lodes_year,
-            mirror=mirror or None,
-            no_cache=bool(no_cache),
-            region=region or None,
+            mirror=mirror,
+            no_cache=no_cache,
+            region=region,
             retries=retries,
             worldpop_year=worldpop_year,
         ),

@@ -38,10 +38,6 @@ def compute_cmd(
     with_parts: common.ComputeParts = common.DEFAULT_COMPUTE_PARTS,
 ) -> None:
     """Compute the analysis results."""
-    # Make MyPy happy.
-    if not buffer:
-        raise ValueError("`buffer` must be set")
-
     # Prepare the database connection.
     engine = dbcore.create_psycopg_engine(database_url)
 
