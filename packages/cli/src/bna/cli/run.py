@@ -1,8 +1,6 @@
 """Define the run command."""
 
 import asyncio
-from typing import Annotated
-lazy import pathlib
 
 import typer
 
@@ -32,15 +30,13 @@ def run(
     cache_dir: common.CacheDir = None,
     city_speed_limit: common.SpeedLimit = None,
     data_dir: common.DataDir = common.DEFAULT_DATA_DIR,
+    export_dir: common.ExportDirOpt = common.DEFAULT_EXPORT_DIR,
     lodes_year: common.LODESYear = None,
     max_trip_distance: common.MaxTripDistance = common.DEFAULT_MAX_TRIP_DISTANCE,
     mirror: common.Mirror = None,
     retries: common.Retries = common.DEFAULT_RETRIES,
-    s3_bucket: Annotated[
-        str | None,
-        typer.Option(help="S3 bucket name where to export"),
-    ] = None,
-    s3_dir: pathlib.Path | None = None,
+    s3_bucket: common.S3Bucket = None,
+    s3_dir: common.S3Dir = None,
     with_export: common.Exporter = exporter.Exporter.local,
     with_parts: common.ComputeParts = common.DEFAULT_COMPUTE_PARTS,
     worldpop_year: common.WorldPopYear = common.DEFAULT_WORLDPOP_YEAR,
@@ -59,6 +55,7 @@ def run(
             city=city,
             country=country,
             data_dir=data_dir,
+            export_dir=export_dir,
             database_url=database_url,
             fips_code=fips_code,
             lodes_year=lodes_year,

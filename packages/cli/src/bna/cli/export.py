@@ -6,8 +6,8 @@ from typing import Annotated
 
 import rich
 import typer
-from click.core import ParameterSource
 from loguru import logger
+from typer._click.core import ParameterSource
 
 from bna.cli import common
 from bna.lib.core import (

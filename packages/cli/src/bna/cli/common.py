@@ -149,6 +149,20 @@ Region = Annotated[
 Retries = Annotated[
     int, typer.Option(min=0, help="number of times to retry downloading files")
 ]
+S3Bucket = Annotated[
+    str | None,
+    typer.Option(
+        help="S3 bucket name where to export",
+        is_eager=True,
+    ),
+]
+S3Dir = Annotated[
+    pathlib.Path | None,
+    typer.Option(
+        help="S3 directory to export the results to",
+        is_eager=True,
+    ),
+]
 SpeedLimit = Annotated[
     int | None,
     typer.Option(min=1, help="override the city default speed limit (in mph)"),
