@@ -1,7 +1,6 @@
 """Defines the values shared amongst the CLI modules."""
 
 import pathlib
-import re
 from datetime import (
     UTC,
     datetime,
@@ -15,11 +14,12 @@ lazy from collections.abc import Callable
 
 import typer
 
+from bna.cli import _validation as validate
 from bna.lib import (
     constant,
     utils,
 )
-from bna.lib.core import exporter
+from bna.lib.core.exporter import Exporter as ExporterEnum
 
 # Default constants shared with the library.
 DEFAULT_BUFFER = constant.DEFAULT_BUFFER
@@ -40,58 +40,20 @@ DEFAULT_LODES_YEAR = 2022
 DEFAULT_WORLDPOP_YEAR: int = datetime.now(tz=UTC).year
 
 
-def validate_region(ctx: typer.Context, value: str | None) -> str | None:
-    """Ensure the region is set for US cities."""
-    country = ctx.params["country"]
-    # Ensure USA cities have the right parameters.
-    if utils.is_usa(country) and not value:
-        raise typer.BadParameter("`state` is required for US cities")
-    return value
-
-
-def validate_fips_code(ctx: typer.Context, value: str) -> str:
-    """Ensure the FIPS code is set for US cities."""
-    country = ctx.params["country"]
-    # Ensure USA cities have the right parameters.
-    if utils.is_usa(country) and value == DEFAULT_CITY_FIPS_CODE:
-        raise typer.BadParameter("`fips_code` is required for US cities")
-    if not bool(re.compile(r"^\d{7}$").fullmatch(value)):
-        raise typer.BadParameter(f"must be 7-digits, including leading zeros")
-    return value
-
-
-def validate_exporter(
-    ctx: typer.Context, value: exporter.Exporter
-) -> exporter.Exporter:
-    """Ensure the s3_bucket and s3_dir are set for exporters that require them."""
-    exporters_requiring_s3_dir = [
-        exporter.Exporter.s3_custom,
-        exporter.Exporter.r2_custom,
-    ]
-    exporters_requiring_s3_bucket = [
-        exporter.Exporter.s3,
-        exporter.Exporter.r2,
-        *exporters_requiring_s3_dir,
-    ]
-    if value in exporters_requiring_s3_bucket and not ctx.params.get("s3_bucket"):
-        raise typer.BadParameter(
-            f"the `s3_bucket` option is required when exporting to {value}"
-        )
-    if value in exporters_requiring_s3_dir and not ctx.params.get("s3_dir"):
-        raise typer.BadParameter(
-            f"the `s3_dir` option is required when exporting to {value}"
-        )
-    return value
-
-
 # Default Typer Arguments/Options.
 BlockPopulation = Annotated[
     int,
-    typer.Option(help="population of a synthetic block for non-US cities"),
+    typer.Option(
+        help="population of a synthetic block for non-US cities",
+        callback=validate.non_us_cities_only,
+    ),
 ]
 BlockSize = Annotated[
     int,
-    typer.Option(help="size of a synthetic block for non-US cities (in meters)"),
+    typer.Option(
+        help="size of a synthetic block for non-US cities (in meters)",
+        callback=validate.non_us_cities_only,
+    ),
 ]
 Buffer = Annotated[int, typer.Option(help="define the buffer area")]
 CacheDir = Annotated[
@@ -153,20 +115,25 @@ export_dir_kwargs: ExportDirKwargs = {
 ExportDirArg = Annotated[pathlib.Path, typer.Argument(**export_dir_kwargs)]
 ExportDirOpt = Annotated[pathlib.Path, typer.Option(**export_dir_kwargs)]
 Exporter = Annotated[
-    exporter.Exporter,
-    typer.Option(callback=validate_exporter),
+    ExporterEnum,
+    typer.Option(callback=validate.exporter),
 ]
 FIPSCode = Annotated[
-    str, typer.Argument(help="US city FIPS code", callback=validate_fips_code)
+    str, typer.Argument(help="US city FIPS code", callback=validate.fips_code)
 ]
 LODESYear = Annotated[
     int | None,
-    typer.Option(help="year to use to retrieve US job data"),
+    typer.Option(
+        help="year to use to retrieve US job data", callback=validate.us_cities_only
+    ),
 ]
 MaxTripDistance = Annotated[int, typer.Option()]
 Mirror = Annotated[
     str | None,
-    typer.Option(help="use a mirror to fetch the US census files"),
+    typer.Option(
+        help="use a mirror to fetch the US census files",
+        callback=validate.us_cities_only,
+    ),
 ]
 NoCache = Annotated[
     bool,
@@ -176,7 +143,7 @@ Region = Annotated[
     str | None,
     typer.Argument(
         help="world region (e.g., state, province, community, etc...)",
-        callback=validate_region,
+        callback=validate.region,
     ),
 ]
 Retries = Annotated[
@@ -189,7 +156,10 @@ SpeedLimit = Annotated[
 WithBundle = Annotated[bool, typer.Option(help="bundle all the files in a zip archive")]
 WorldPopYear = Annotated[
     int,
-    typer.Option(help="year to use to retrieve WorldPop data"),
+    typer.Option(
+        help="year to use to retrieve WorldPop data",
+        callback=validate.non_us_cities_only,
+    ),
 ]
 
 

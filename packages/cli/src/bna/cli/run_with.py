@@ -105,7 +105,7 @@ def compose(
     return export_dir_
 
 
-async def run_(
+async def run_(  # noqa: C901, PLR0912, PLR0915
     *,
     city: str,
     country: str,
