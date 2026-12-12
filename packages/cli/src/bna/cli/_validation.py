@@ -1,3 +1,5 @@
+"""Validation functions for CLI arguments."""
+
 lazy import re
 lazy import typing
 
