@@ -144,7 +144,7 @@ async def prepare_(  # noqa: PLR0915
     # Reduce the osm file with osmium.
     console.log(f"[green]Reducing the OSM file for {city} with osmium...")
     polygon_file = data_dir / f"{slug}.geojson"
-    pfb_osm_file = pathlib.Path(f"{slug}.osm")
+    pfb_osm_file = pathlib.Path(f"{slug}.clipped.osm")
     analysis.prepare_city_file(data_dir, region_file_path, polygon_file, pfb_osm_file)
 
     # Perform some specific operations for non-US cities.
