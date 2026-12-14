@@ -42,10 +42,6 @@ ALTER TABLE neighborhood_ways ALTER COLUMN geom TYPE GEOMETRY (
     LINESTRING, :nb_output_srid
 )
 USING ST_Transform(geom, :nb_output_srid);
-ALTER TABLE neighborhood_cycwys_ways ALTER COLUMN geom TYPE GEOMETRY (
-    LINESTRING, :nb_output_srid
-)
-USING ST_Transform(geom, :nb_output_srid);
 ALTER TABLE neighborhood_ways_intersections ALTER COLUMN geom TYPE GEOMETRY (
     POINT, :nb_output_srid
 )
@@ -91,45 +87,9 @@ CREATE INDEX idx_neighborhood_fullpoints ON neighborhood_osm_full_point (
     osm_id
 );
 ANALYZE neighborhood_ways (osm_id, geom);
-ANALYZE neighborhood_cycwys_ways (geom);
 ANALYZE neighborhood_ways_intersections (osm_id);
 ANALYZE neighborhood_osm_full_line (osm_id);
 ANALYZE neighborhood_osm_full_point (osm_id);
-
--- add in cycleway data that is missing from first osm2pgrouting call
-INSERT INTO neighborhood_ways (
-    name, intersection_from, intersection_to, osm_id, geom
-)
-SELECT
-    name,
-    (
-        SELECT i.int_id
-        FROM neighborhood_ways_intersections AS i
-        WHERE i.geom <#> neighborhood_cycwys_ways.geom < 20 -- noqa: PRS
-        ORDER BY
-            ST_Distance(
-                ST_StartPoint(neighborhood_cycwys_ways.geom), i.geom
-            ) ASC
-        LIMIT 1
-    ) AS intersections_0,
-    (
-        SELECT i.int_id
-        FROM neighborhood_ways_intersections AS i
-        WHERE i.geom <#> neighborhood_cycwys_ways.geom < 20 -- noqa: PRS
-        ORDER BY
-            ST_Distance(
-                ST_EndPoint(neighborhood_cycwys_ways.geom), i.geom
-            ) ASC
-        LIMIT 1
-    ) AS intersections_1,
-    osm_id,
-    geom
-FROM neighborhood_cycwys_ways
-WHERE NOT EXISTS (
-    SELECT 1
-    FROM neighborhood_ways AS w2
-    WHERE w2.osm_id = neighborhood_cycwys_ways.osm_id
-);
 
 -- setup intersection table
 ALTER TABLE neighborhood_ways_intersections ADD COLUMN legs INT;
