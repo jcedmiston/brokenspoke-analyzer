@@ -497,6 +497,17 @@ def import_osm_data(
         osm_file,
     )
 
+    # Import the osm with cycleways that the above misses (bug in osm2pgrouting).
+    # Note(rgreinho): is this still true?
+    logger.info("Importing OSM data with cycleways...")
+    runner.run_osm2pgrouting(
+        database_url,
+        "scratch",
+        "neighborhood_cycwys_",
+        dir_ / "mapconfig_cycleway.xml",
+        osm_file,
+    )
+
     # Rename a few tables.
     logger.info("Renaming tables...")
     rename_neighborhood_tables(engine)
