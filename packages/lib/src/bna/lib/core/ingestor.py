@@ -486,17 +486,6 @@ def import_osm_data(
         hide_password=False,
     )
 
-    # Define the BBOX and clip the data.
-    # Note(rgreinho): Normally these 2 steps are useless now since we clip the
-    # data during the "prepare" phase. But we still need to validate this hypothesis.
-    logger.debug("Clipping the OSM data...")
-    bbox = retrieve_boundary_box(engine)
-    logger.debug(f"{bbox=}")
-    clipped_osm_file = runner.run_osm_convert(osm_file, bbox)
-
-    # Ensure the file does not have backslashes.
-    # Note(rgreinho): do we still need this step too?
-
     # Import the osm with highways.
     dir_ = pathlib.Path(script_dir._paths[0])  # # ty:ignore[missing-attribute]
     logger.info("Importing OSM data with highways...")
@@ -505,18 +494,7 @@ def import_osm_data(
         "received",
         "neighborhood_",
         dir_ / "mapconfig_highway.xml",
-        clipped_osm_file,
-    )
-
-    # Import the osm with cycleways that the above misses (bug in osm2pgrouting).
-    # Note(rgreinho): is this still true?
-    logger.info("Importing OSM data with cycleways...")
-    runner.run_osm2pgrouting(
-        database_url,
-        "scratch",
-        "neighborhood_cycwys_",
-        dir_ / "mapconfig_cycleway.xml",
-        clipped_osm_file,
+        osm_file,
     )
 
     # Rename a few tables.
@@ -529,7 +507,7 @@ def import_osm_data(
         database_url,
         output_srid,
         dir_ / "pfb.style",
-        clipped_osm_file,
+        osm_file,
     )
 
     # Manage speed limits.
