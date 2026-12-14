@@ -666,7 +666,8 @@ def osm_wrapper(
     # Prepare the files to import.
     _, _, slug = analysis.osmnx_query(country, city, region)
     boundary_file = data_dir / f"{slug}.shp"
-    osm_file = data_dir / f"{slug}.osm"
+    osm_file = data_dir / f"{slug}.clipped.osm"
+    logger.info(f"{osm_file=}")
     state_speed_limits_csv = data_dir / "state_fips_speed.csv"
     city_speed_limits_csv = data_dir / "city_fips_speed.csv"
 
