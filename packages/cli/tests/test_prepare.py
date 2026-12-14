@@ -363,9 +363,8 @@ def test_prepare_cmd_requires_the_fips_code_of_us_cities(
         root.app,
         ["prepare", "usa", "santa rosa", "new mexico", "--data-dir", str(tmp_path)],
     )
-
     assert result.exit_code != 0
-    assert isinstance(result.exception, ValueError)
+    assert isinstance(result.exception, SystemExit)
     assert calls == []
 
 

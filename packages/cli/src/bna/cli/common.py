@@ -135,10 +135,7 @@ Mirror = Annotated[
         callback=validate.us_cities_only,
     ),
 ]
-NoCache = Annotated[
-    bool,
-    typer.Option("--no-cache", help="disable the cache folder"),
-]
+NoCache = Annotated[bool, typer.Option(help="disable the cache folder")]
 Region = Annotated[
     str | None,
     typer.Argument(

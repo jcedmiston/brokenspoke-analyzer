@@ -22,13 +22,19 @@ def region(ctx: typer.Context, value: str | None) -> str | None:
     return value
 
 
-def fips_code(ctx: typer.Context, value: str) -> str:
+def fips_code(ctx: typer.Context, param: typer.CallbackParam, value: str) -> str:
     """Ensure the FIPS code is set and correct for US cities."""
     country = ctx.params["country"]
+    if not utils.is_usa(country) and value != constant.DEFAULT_CITY_FIPS_CODE:
+        logger.warning(
+            f"[yellow]{param.name} only applies to US cities and will be ignored!"
+        )
+        value = constant.DEFAULT_CITY_FIPS_CODE
     if utils.is_usa(country) and value == constant.DEFAULT_CITY_FIPS_CODE:
         raise typer.BadParameter("a FIPS code is required for US cities")
     if not bool(re.compile(r"^\d{7}$").fullmatch(value)):
         raise typer.BadParameter("must be 7-digits, including leading zeros")
+
     return value
 
 
@@ -65,8 +71,11 @@ def non_us_cities_only(
 ) -> typing.Any:
     """Warn if a param is set on a US city that only applies to non-US cities."""
     source = ctx.get_parameter_source(param.name)
-    country = ctx.params["country"]
-    if utils.is_usa(country) and source is ParameterSource.COMMANDLINE:
+    if (
+        (country := ctx.params.get("country"))
+        and utils.is_usa(country)
+        and source is ParameterSource.COMMANDLINE
+    ):
         logger.warning(
             f"[yellow]{param.name} only applies to non-US cities and will be ignored!"
         )
@@ -78,8 +87,11 @@ def us_cities_only(
 ) -> typing.Any:
     """Warn if a param is set on a non-US city that only applies to US cities."""
     source = ctx.get_parameter_source(param.name)
-    country = ctx.params["country"]
-    if source is ParameterSource.COMMANDLINE and not utils.is_usa(country):
+    if (
+        (country := ctx.params.get("country"))
+        and source is ParameterSource.COMMANDLINE
+        and not utils.is_usa(country)
+    ):
         logger.warning(
             f"[yellow]{param.name} only applies to US cities and will be ignored!"
         )

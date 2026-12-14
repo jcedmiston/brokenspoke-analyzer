@@ -671,6 +671,11 @@ bna run "united states" "santa rosa" "new mexico" 3570670
 
     May also be set with the `DATABASE_URL` environment variable.
 
+- `--export-dir` _export-dir_
+  - Directory where to export the results.
+
+    Defaults to `./results`
+
 - `--lodes-year` _lodes-year_ <
   - Year to use to retrieve US job data.
 
@@ -780,11 +785,6 @@ environment.
   - Directory where to store the files required for the analysis.
 
     Defaults to `./data`.
-
-- `--database-url` _database-url_
-  - Set the database URL
-
-    May also be set with the `DATABASE_URL` environment variable.
 
 - `--export-dir` _export-dir_
   - Directory where to export the results.

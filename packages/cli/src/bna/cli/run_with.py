@@ -134,9 +134,6 @@ async def run_(  # noqa: C901, PLR0912, PLR0915
     worldpop_year: int = common.DEFAULT_WORLDPOP_YEAR,
 ) -> pathlib.Path | None:
     """Run an analysis."""
-    if not utils.is_usa(country) and city_speed_limit is None:
-        city_speed_limit = common.DEFAULT_CITY_SPEED_LIMIT
-
     # Prepare the database connection.
     engine = dbcore.create_psycopg_engine(database_url)
 
